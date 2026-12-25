@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>إدارة محل البلاي ستيشن</title>
+<style>
+:root{--bg:#0b0e14;--card:#141a26;--card2:#1c2434;--txt:#f8fafc;--mut:#94a3b8;--acc:#3b82f6;--ok:#16a34a;--err:#dc2626;--b:#273247}
+*{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--txt);padding-bottom:84px}
+header{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;background:rgba(20,26,38,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--b)}
+button,input,select,textarea{background:#0e131d;color:var(--txt);border:1px solid var(--b);border-radius:12px;padding:10px 12px;font-size:14px}
+button{cursor:pointer;font-weight:600;transition:.14s}button:active{transform:scale(.98)}button:disabled{opacity:.42;cursor:not-allowed}
+.p{background:var(--acc);border-color:var(--acc);color:#fff}.ok{background:linear-gradient(180deg,#22c55e,#15803d);border-color:#16a34a;color:#fff;box-shadow:0 6px 18px rgba(22,163,74,.28)}.err{background:linear-gradient(180deg,#ef4444,#b91c1c);border-color:#dc2626;color:#fff}.ghost{background:var(--card2);border-color:var(--b)}.sm{padding:8px 11px;font-size:12px;border-radius:10px}
+main{max-width:960px;margin:auto;padding:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media(max-width:520px){.grid{grid-template-columns:1fr}}
+.dev{background:var(--card);border:1.5px solid var(--b);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 26px rgba(0,0,0,.24)}
+.dev.free{border-color:rgba(34,197,94,.42);background:radial-gradient(circle at top right,rgba(34,197,94,.16),transparent 60%),var(--card)}
+.dev.busy{border-color:rgba(239,68,68,.55);background:radial-gradient(circle at top right,rgba(239,68,68,.18),transparent 60%),var(--card)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.badge{font-size:12px;padding:4px 10px;border-radius:999px;font-weight:700}
+.free .badge{background:rgba(34,197,94,.18);color:#4ade80}.busy .badge{background:rgba(239,68,68,.2);color:#f87171}
+.tm{font-size:27px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.6px}
+.start-btn{width:100%;padding:13px 14px;border-radius:14px;font-size:15px;letter-spacing:.2px}
+.card{background:var(--card);border:1px solid var(--b);border-radius:18px;padding:16px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.mut{color:var(--mut);font-size:12px}.hide{display:none!important}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}.kv{font-size:22px;font-weight:800;margin-top:4px}
+table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid var(--b);padding:10px 8px;text-align:right;font-size:13px}
+.login{max-width:400px;margin:64px auto;padding:16px}
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:25;display:flex;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(14,19,29,.96);backdrop-filter:blur(12px);border-top:1px solid var(--b)}
+.nb{position:relative;flex:1;background:transparent;border:none;color:var(--mut);padding:9px 6px;border-radius:12px;font-size:12px}.nb.act{background:var(--card2);color:#fff}
+.unread{position:absolute;top:2px;left:6px;background:var(--err);color:#fff;font-size:10px;font-weight:800;min-width:18px;height:18px;line-height:18px;border-radius:999px;padding:0 5px;text-align:center}
+.banner{background:rgba(217,119,6,.14);border:1px solid rgba(217,119,6,.4);color:#fcd34d;border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:13px}
+.modal-bg{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:14px}
+.modal{width:100%;max-width:440px;background:var(--card);border:1px solid var(--b);border-radius:22px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.chip{padding:6px 11px;border-radius:999px;font-size:12px;background:var(--card2);border:1px solid var(--b)}
+.staff-item{background:var(--card2);border:1px solid var(--b);border-radius:14px;padding:12px;display:grid;gap:8px}
+.alert-msg{background:rgba(217,119,6,.12);border:1px solid rgba(217,119,6,.38);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.info-msg{background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.35);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+</style>
+</head>
+<body>
+<div id="loginView" class="login"><div class="card" style="padding:22px">
+<h2 style="margin:0 0 6px">تسجيل الدخول</h2><div class="mut" style="margin-bottom:14px">أدخل حسابك للمتابعة</div>
+<div style="display:grid;gap:11px"><input id="uIn" placeholder="اسم المستخدم" autocomplete="username"/><input id="pIn" type="password" placeholder="كلمة المرور" autocomplete="current-password"/><button class="p" onclick="login()">دخول</button><div id="lErr" class="mut" style="color:#f87171"></div></div>
+</div></div>
+
+<div id="appView" class="hide">
+<header>
+<div style="min-width:0"><div id="shopT" style="font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">محل البلاي ستيشن</div><div class="mut"><span id="uBadge"></span> • <span id="shiftInfo">لا يوجد شفت نشط</span> • <span id="sDot">محلي</span></div></div>
+<div class="row" style="gap:6px"><button id="shiftBtn" class="ok sm" onclick="toggleShift()">استلام الشفت</button><button class="ghost sm" onclick="logout()">خروج</button></div>
+</header>
+<main>
+<section id="t-dev"><div id="shiftWarn" class="banner hide"></div><div id="devGrid" class="grid"></div></section>
+<section id="t-msg" class="hide">
+<div class="card mgr"><h3 style="margin:0 0 10px">إرسال رسالة</h3><div style="display:grid;gap:9px"><select id="mTo"></select><input id="mTxt" placeholder="اكتب الرسالة..."/><button class="p" onclick="sendMsg()">إرسال</button></div></div>
+<div class="card"><h3 style="margin:0 0 8px">الرسائل والتنبيهات</h3><div id="mList"></div></div>
+</section>
+<section id="t-rep" class="hide mgr">
+<div class="kpis"><div class="card" style="margin:0"><div class="mut">يومي</div><div id="rD" class="kv">0</div></div><div class="card" style="margin:0"><div class="mut">أسبوعي</div><div id="rW" class="kv">0</div></div><div class="card" style="margin:0"><div class="mut">شهري</div><div id="rM" class="kv">0</div></div><div class="card" style="margin:0"><div class="mut">سنوي</div><div id="rY" class="kv">0</div></div></div>
+<div class="card">
+<div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">سجل الجلسات والإيرادات</h3><button class="ghost sm" onclick="exportCsv()">تصدير CSV</button></div>
+<div style="overflow-x:auto"><table><thead><tr><th>الجهاز</th><th>العامل</th><th>الدخول</th><th>الخروج</th><th>المدة</th><th>السعر</th><th>الدفع</th></tr></thead><tbody id="sBody"></tbody></table></div>
+</div>
+</section>
+<section id="t-stf" class="hide mgr">
+<div class="card"><h3 style="margin:0 0 10px">إعدادات تنبيه مواعيد الشفت (مراقبة فقط)</h3><div class="row"><label class="mut">بداية متوقعة<input id="shStart" type="time" value="09:00"/></label><label class="mut">نهاية متوقعة<input id="shEnd" type="time" value="23:00"/></label><label class="mut">حد التأخير/الإنهاء (دقيقة)<input id="shTol" type="number" min="0" max="600" value="30" style="width:95px"/></label><button class="p sm" onclick="saveShiftRules()">حفظ الحدود</button></div></div>
+<div class="card"><h3 style="margin:0 0 10px">إضافة عامل جديد</h3><div class="row"><input id="nwName" placeholder="الاسم" style="flex:1;min-width:120px"/><input id="nwUser" placeholder="اسم الدخول" style="flex:1;min-width:110px"/><input id="nwPass" placeholder="كلمة المرور" style="flex:1;min-width:110px"/><button class="ok" onclick="addWorker()">إضافة</button></div></div>
+<div class="card"><h3 style="margin:0 0 10px">حسابات العمال</h3><div id="stfList" style="display:grid;gap:9px"></div></div>
+<div class="card"><h3 style="margin:0 0 10px">إضافة وتعديل الأجهزة</h3><div class="row" style="margin-bottom:9px"><input id="mgrDevName" placeholder="اسم جهاز جديد (مثال: PS5 #3)" style="flex:1"/><button class="ok" onclick="addDevice('mgrDevName')">إضافة جهاز</button></div><div id="mgrDevList" style="display:grid;gap:8px"></div></div>
+<div class="card"><h3 style="margin:0 0 10px">سجل الشفتات (وقت الاستلام والإنهاء)</h3><div class="row" style="margin-bottom:8px"><select id="shFilterWorker" onchange="render()"><option value="all">كل العمال</option></select><label class="mut"><input id="shTodayOnly" type="checkbox" onchange="render()" style="width:auto"/> اليوم فقط</label></div><div style="overflow-x:auto"><table><thead><tr><th>العامل</th><th>الاستلام</th><th>الإنهاء</th><th>المدة</th><th>ملاحظة</th></tr></thead><tbody id="shBody"></tbody></table></div></div>
+</section>
+<section id="t-sup" class="hide sup">
+<div class="card"><h3 style="margin:0 0 10px">هوية المحل والمظهر</h3><div style="display:grid;gap:9px"><div class="row"><input id="supName" placeholder="اسم المحل" style="flex:1"/><input id="supCurr" placeholder="العملة (ج.م)" style="width:110px"/><input id="supAcc" type="color" value="#3b82f6" style="width:56px;padding:4px"/></div><div class="row"><button class="p" onclick="saveBrand()">حفظ الهوية</button><button class="ghost" onclick="exportJson()">تصدير JSON</button><button class="ghost" onclick="importJson()">استيراد JSON</button><button class="err" onclick="resetAll()">تصفير</button></div></div></div>
+<div class="card"><h3 style="margin:0 0 10px">إدارة الأجهزة (إضافة / تعديل / حذف)</h3><div class="row" style="margin-bottom:9px"><input id="ndName" placeholder="اسم جهاز جديد" style="flex:1"/><button class="ok" onclick="addDevice('ndName')">إضافة جهاز</button></div><div id="devManageList" style="display:grid;gap:8px"></div></div>
+<div class="card"><h3 style="margin:0 0 10px">تعديل حساب المدير</h3><div class="row"><input id="admName" placeholder="اسم المدير" style="flex:1"/><input id="admUser" placeholder="يوزر المدير" style="flex:1"/><input id="admPass" placeholder="باسورد المدير" style="flex:1"/><button class="p" onclick="saveAdmin()">حفظ</button></div></div>
+<div class="card"><h3 style="margin:0 0 6px">Firebase (السلطة العليا فقط)</h3><div class="mut" style="margin-bottom:8px">المسار: <code id="fbPath">ps_shops/default_shop</code></div><div style="display:grid;gap:9px"><input id="fbRoom" placeholder="معرّف المحل"/><textarea id="fbCfg" rows="5" placeholder='{"apiKey":"...","databaseURL":"https://...","projectId":"...","appId":"..."}'></textarea><div class="row"><button class="p" onclick="saveFb()">تفعيل</button><button class="ghost" onclick="pushFb()">مزامنة</button><button class="err" onclick="clearFb()">إيقاف</button></div><div id="fbMsg" class="mut"></div></div></div>
+<div class="card"><h3 style="margin:0 0 8px">سجل المراقبة</h3><pre id="aBox" class="mut" style="white-space:pre-wrap;margin:0"></pre></div>
+</section>
+</main>
+<nav class="nav">
+<button class="nb act" data-t="dev" onclick="tab('dev')">الأجهزة</button>
+<button class="nb" data-t="msg" onclick="tab('msg')">الرسائل<span id="unreadBadge" class="unread hide">0</span></button>
+<button class="nb mgr" data-t="rep" onclick="tab('rep')">الإيرادات</button>
+<button class="nb mgr" data-t="stf" onclick="tab('stf')">العمال</button>
+<button class="nb sup hide" data-t="sup" onclick="tab('sup')">السلطة العليا</button>
+</nav>
+</div>
+
+<div id="endModal" class="modal-bg hide" onclick="if(event.target===this)closeModals()">
+<div class="modal">
+<h3 style="margin:0 0 4px">تحصيل وإنهاء الجلسة</h3>
+<div id="endMeta" class="mut" style="margin-bottom:12px"></div>
+<div style="display:grid;gap:10px">
+<div class="row" style="gap:6px"><button type="button" class="chip" onclick="setPrice(20)">20</button><button type="button" class="chip" onclick="setPrice(50)">50</button><button type="button" class="chip" onclick="setPrice(100)">100</button><button type="button" class="chip" onclick="setPrice(150)">150</button></div>
+<label class="mut">المبلغ المحصّل<input id="endPrice" type="number" min="0" step="any" placeholder="0"/></label>
+<label class="mut">طريقة الدفع<select id="endPay"><option value="كاش">كاش</option><option value="فودافون كاش">فودافون كاش</option><option value="انستاباي">انستاباي</option></select></label>
+<label class="mut">ملاحظة (اختياري)<input id="endNote" placeholder="خصم أو ملاحظة..."/></label>
+<div class="row" style="margin-top:4px"><button class="ok" style="flex:1" onclick="confirmEnd()">تأكيد وحفظ</button><button class="ghost" onclick="closeModals()">إلغاء</button></div>
+</div>
+</div>
+</div>
+
+<div id="shiftEndModal" class="modal-bg hide" onclick="if(event.target===this)closeModals()">
+<div class="modal">
+<h3 style="margin:0 0 4px">إنهاء الشفت</h3>
+<div class="mut" style="margin-bottom:12px">سيتم تسجيل وقت الإنهاء الفعلي وإرسال تنبيه للمدير والسلطة العليا.</div>
+<div style="display:grid;gap:10px">
+<label class="mut">ملاحظة تسليم الشفت (اختياري)<input id="shiftEndNote" placeholder="مثال: تسليم الدرج تمام"/></label>
+<div class="row"><button class="err" style="flex:1" onclick="confirmShiftEnd()">تأكيد إنهاء الشفت</button><button class="ghost" onclick="closeModals()">إلغاء</button></div>
+</div>
+</div>
+</div>
+
+<div id="moveModal" class="modal-bg hide" onclick="if(event.target===this)closeModals()">
+<div class="modal">
+<h3 style="margin:0 0 4px">نقل الجلسة</h3>
+<div id="moveMeta" class="mut" style="margin-bottom:12px"></div>
+<div style="display:grid;gap:10px">
+<select id="moveTarget"></select>
+<div class="row"><button class="p" style="flex:1" onclick="confirmMove()">تأكيد النقل</button><button class="ghost" onclick="closeModals()">إلغاء</button></div>
+</div>
+</div>
+</div>
+
+<div id="cancelModal" class="modal-bg hide" onclick="if(event.target===this)closeModals()">
+<div class="modal">
+<h3 style="margin:0 0 4px">إلغاء جلسة خاطئة</h3>
+<div id="cancelMeta" class="mut" style="margin-bottom:14px"></div>
+<div class="row"><button class="err" style="flex:1" onclick="confirmCancelSession()">إلغاء الجلسة بدون تحصيل</button><button class="ghost" onclick="closeModals()">تراجع</button></div>
+</div>
+</div>
+
+<script type="module">
+import {initializeApp,deleteApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import {getDatabase,ref,set,onValue,off} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
+const SK='ps_v14_state',FK='ps_v14_fb',RK='ps_v14_read',bc=('BroadcastChannel' in window)?new BroadcastChannel('ps_v14'):null;
+const norm=s=>String(s||'').replace(/[\u200B-\u200D\uFEFF]/g,'').trim();
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const SUP_U=norm('꧁༒☬Momia☬༒꧂'),SUP_P=norm('190190');
+const defState=()=>({shopName:'محل البلاي ستيشن',currency:'ج.م',accent:'#3b82f6',updatedAt:0,shiftRules:{start:'09:00',end:'23:00',tolMins:30},users:[{id:'admin',name:'المدير',user:'admin',pass:'1234',role:'manager',active:true,shiftActive:false,shiftStart:null,currentShiftId:null},{id:'w1',name:'أحمد',user:'worker1',pass:'1111',role:'worker',active:true,shiftActive:false,shiftStart:null,currentShiftId:null},{id:'w2',name:'محمود',user:'worker2',pass:'2222',role:'worker',active:true,shiftActive:false,shiftStart:null,currentShiftId:null}],devices:[{id:'d1',name:'PS5 #1',active:false,start:null},{id:'d2',name:'PS5 #2',active:false,start:null},{id:'d3',name:'PS4 #1',active:false,start:null},{id:'d4',name:'PS4 #2',active:false,start:null}],sessions:[],shifts:[],messages:[],audit:[]});
+let st=loadSt(),me=null,fbApp=null,fbDb=null,fbRef=null,remoteLock=false,activeModalId=null,currentTab='dev';
+function loadSt(){try{const r=localStorage.getItem(SK);return r?{...defState(),...JSON.parse(r)}:defState()}catch{return defState()}}
+function loadFb(){try{return JSON.parse(localStorage.getItem(FK))||{room:'default_shop',cfg:null}}catch{return{room:'default_shop',cfg:null}}}
+function getReadMap(){try{return JSON.parse(localStorage.getItem(RK))||{}}catch{return{}}}
+function markMsgRead(){if(!me)return;const m=getReadMap();m[me.id]=Date.now();localStorage.setItem(RK,JSON.stringify(m))}
+function saveSt(msg){if(msg)st.audit.unshift(`${new Date().toLocaleString('ar-EG')} - ${msg}`);st.updatedAt=Date.now();localStorage.setItem(SK,JSON.stringify(st));bc?.postMessage(1);if(fbRef&&!remoteLock)set(fbRef,st).catch(()=>{});render()}
+if(bc)bc.onmessage=()=>{const n=loadSt();if((n.updatedAt||0)>=(st.updatedAt||0)){st=n;render()}};
+function audit(msg){st.audit.unshift(`${new Date().toLocaleString('ar-EG')} - ${msg}`);st.updatedAt=Date.now();localStorage.setItem(SK,JSON.stringify(st));if(fbRef)set(fbRef,st).catch(()=>{})}
+async function connFb(){const f=loadFb(),room=norm(f.room)||'default_shop';const p=document.getElementById('fbPath');if(p)p.textContent=`ps_shops/${room}`;if(fbRef&&fbDb)try{off(fbRef)}catch{}if(fbApp)try{await deleteApp(fbApp)}catch{}fbApp=fbDb=fbRef=null;const d=document.getElementById('sDot');if(!f.cfg?.databaseURL||!f.cfg?.apiKey){if(d){d.textContent='محلي';d.style.color='#94a3b8'}return}try{fbApp=initializeApp(f.cfg,'ps_'+Date.now());fbDb=getDatabase(fbApp);fbRef=ref(fbDb,`ps_shops/${room}`);if(d){d.textContent='متصل';d.style.color='#4ade80'}onValue(fbRef,s=>{const r=s.val();if(!r){if(st.updatedAt>0)set(fbRef,st);return}if((r.updatedAt||0)>(st.updatedAt||0)){remoteLock=true;st={...defState(),...r};if(me&&me.role!=='supreme'){const u=st.users.find(x=>x.id===me.id);if(u)me=u}localStorage.setItem(SK,JSON.stringify(st));render();remoteLock=false}})}catch{if(d){d.textContent='خطأ';d.style.color='#f87171'}}}
+window.saveFb=()=>{if(me?.role!=='supreme')return;const room=norm(document.getElementById('fbRoom').value)||'default_shop',raw=document.getElementById('fbCfg').value.trim();let cfg=null;if(raw){try{cfg=JSON.parse(raw.replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g,'$1"$2":').replace(/'/g,'"'))}catch{document.getElementById('fbMsg').textContent='JSON غير صالح';return}}localStorage.setItem(FK,JSON.stringify({room,cfg}));connFb().then(()=>fbRef&&set(fbRef,st))};
+window.pushFb=()=>fbRef?set(fbRef,st).then(()=>document.getElementById('fbMsg').textContent='تمت المزامنة'):null;
+window.clearFb=()=>{if(me?.role!=='supreme')return;localStorage.removeItem(FK);document.getElementById('fbCfg').value='';connFb()};
+window.login=()=>{const u=norm(document.getElementById('uIn').value),p=norm(document.getElementById('pIn').value),err=document.getElementById('lErr');if(u===SUP_U&&p===SUP_P){me={id:'supreme',name:'السلطة العليا',role:'supreme',shiftActive:false};audit('دخول السلطة العليا')}else{const f=st.users.find(x=>norm(x.user)===u&&norm(x.pass)===p&&x.active!==false);if(!f){err.textContent='بيانات الدخول غير صحيحة أو الحساب متوقف';return}me=f;audit(`دخول ${f.name}`)}err.textContent='';document.getElementById('loginView').classList.add('hide');document.getElementById('appView').classList.remove('hide');const mgr=me.role==='manager'||me.role==='supreme',sup=me.role==='supreme';document.querySelectorAll('.mgr').forEach(e=>e.classList.toggle('hide',!mgr));document.querySelectorAll('.sup').forEach(e=>e.classList.toggle('hide',!sup));document.getElementById('shiftBtn').classList.toggle('hide',sup);tab('dev');render()};
+window.logout=()=>{me=null;closeModals();document.getElementById('appView').classList.add('hide');document.getElementById('loginView').classList.remove('hide')};
+window.tab=t=>{currentTab=t;document.querySelectorAll('main>section').forEach(s=>s.classList.add('hide'));document.getElementById('t-'+t).classList.remove('hide');document.querySelectorAll('.nb').forEach(b=>b.classList.toggle('act',b.dataset.t===t));if(t==='msg')markMsgRead();if(t==='sup'&&me?.role==='supreme'){const f=loadFb();document.getElementById('fbRoom').value=f.room||'default_shop';document.getElementById('fbCfg').value=f.cfg?JSON.stringify(f.cfg,null,2):''}render()};
+function toMinsOfDay(ts){const d=new Date(ts);return d.getHours()*60+d.getMinutes()}
+function parseHM(hm){const [h,m]=String(hm||'00:00').split(':').map(Number);return (h||0)*60+(m||0)}
+window.toggleShift=()=>{if(!me||me.role==='supreme')return;const u=st.users.find(x=>x.id===me.id);if(!u)return;if(!u.shiftActive){const other=st.users.find(x=>x.role==='worker'&&x.shiftActive&&x.id!==u.id);if(other){alert(`العامل (${other.name}) مستلم الشفت حالياً.`);return}const now=Date.now(),sid='sh_'+now,dayKey=new Date(now).toISOString().slice(0,10);u.shiftActive=true;u.shiftStart=now;u.currentShiftId=sid;me.shiftActive=true;st.shifts.unshift({id:sid,userId:u.id,userName:u.name,start:now,end:null,note:'',dayKey});const tStr=new Date(now).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});const hadDayMsg=st.messages.some(m=>m.dayKey===dayKey&&m.dailyOpen);if(!hadDayMsg)st.messages.unshift({from:'نظام الشفت',to:'all',dailyOpen:true,dayKey,txt:`إشعار بداية اليوم: استلم (${u.name}) الشفت الساعة ${tStr}.`,ts:now});st.messages.unshift({from:'نظام الشفت',to:'management',txt:`استلم (${u.name}) الشفت الساعة ${tStr}.`,ts:now});const rules=st.shiftRules||{start:'09:00',end:'23:00',tolMins:30};const diffStart=toMinsOfDay(now)-parseHM(rules.start);if(diffStart>(rules.tolMins||30))st.messages.unshift({from:'تنبيه شفت',to:'management',alert:true,txt:`تنبيه هام: (${u.name}) استلم الشفت متأخراً (${diffStart} دقيقة عن ${rules.start}).`,ts:now});saveSt(`${u.name} استلم الشفت`)}else{document.getElementById('shiftEndNote').value='';document.getElementById('shiftEndModal').classList.remove('hide')}};
+window.confirmShiftEnd=()=>{const u=st.users.find(x=>x.id===me.id);if(!u)return;const now=Date.now(),note=document.getElementById('shiftEndNote').value.trim();const sh=st.shifts.find(x=>x.id===u.currentShiftId)||st.shifts.find(x=>x.userId===u.id&&!x.end);if(sh){sh.end=now;sh.note=note}u.shiftActive=false;u.shiftStart=null;u.currentShiftId=null;me.shiftActive=false;const tStr=new Date(now).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});st.messages.unshift({from:'نظام الشفت',to:'management',txt:`أنهى (${u.name}) الشفت الساعة ${tStr}${note?` (${note})`:''}.`,ts:now});const rules=st.shiftRules||{start:'09:00',end:'23:00',tolMins:30};const diffEarly=parseHM(rules.end)-toMinsOfDay(now);if(diffEarly>(rules.tolMins||30))st.messages.unshift({from:'تنبيه شفت',to:'management',alert:true,txt:`تنبيه هام: (${u.name}) أنهى الشفت مبكراً (${diffEarly} دقيقة قبل ${rules.end}).`,ts:now});closeModals();saveSt(`${u.name} أنهى الشفت`)};
+window.saveShiftRules=()=>{if(me?.role!=='manager'&&me?.role!=='supreme')return;st.shiftRules={start:shStart.value||'09:00',end:shEnd.value||'23:00',tolMins:Math.max(0,Number(shTol.value||0))};saveSt('تحديث حدود تنبيه الشفت')};
+window.startDev=id=>{if(me.role==='worker'&&!me.shiftActive){alert('يجب استلام الشفت أولاً.');return}const d=st.devices.find(x=>x.id===id);if(!d||d.active)return;d.active=true;d.start=Date.now();saveSt(`بدء ${d.name} (${me.name})`)};
+window.openEnd=id=>{if(me.role==='worker'&&!me.shiftActive){alert('يجب استلام الشفت أولاً.');return}const d=st.devices.find(x=>x.id===id);if(!d||!d.active)return;activeModalId=id;document.getElementById('endMeta').textContent=`${d.name} • المدة: ${fmt(Date.now()-d.start)}`;document.getElementById('endPrice').value='';document.getElementById('endNote').value='';document.getElementById('endModal').classList.remove('hide');document.getElementById('endPrice').focus()};
+window.setPrice=v=>{document.getElementById('endPrice').value=v};
+window.confirmEnd=()=>{const d=st.devices.find(x=>x.id===activeModalId);if(!d)return;const pr=Number(document.getElementById('endPrice').value||0);if(Number.isNaN(pr)||pr<0)return;const startTs=d.start||Date.now(),endTs=Date.now();const mins=Math.max(1,Math.round((endTs-startTs)/60000));const pay=document.getElementById('endPay').value;const note=document.getElementById('endNote').value.trim();st.sessions.unshift({device:d.name,workerId:me.id,workerName:me.name,price:pr,mins,pay,note,startTs,endTs,ts:endTs});d.active=false;d.start=null;closeModals();saveSt(`إنهاء ${d.name} بـ ${pr} (${pay})`)};
+window.openCancel=id=>{if(me.role==='worker'&&!me.shiftActive){alert('يجب استلام الشفت أولاً.');return}const d=st.devices.find(x=>x.id===id);if(!d||!d.active)return;activeModalId=id;document.getElementById('cancelMeta').textContent=`${d.name} • بدأت منذ ${fmt(Date.now()-d.start)} ولن تُحتسب في الإيرادات.`;document.getElementById('cancelModal').classList.remove('hide')};
+window.confirmCancelSession=()=>{const d=st.devices.find(x=>x.id===activeModalId);if(!d||!d.active)return;const fromTime=new Date(d.start).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});const nowTs=Date.now();const toTime=new Date(nowTs).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});const dur=fmt(nowTs-d.start);st.messages.unshift({from:'تنبيه نظام',to:'management',alert:true,txt:`تم إلغاء جلسة على (${d.name}) بواسطة (${me.name}) — فُتحت من ${fromTime} إلى ${toTime} (${dur}) بدون تحصيل إيراد.`,ts:nowTs});d.active=false;d.start=null;closeModals();saveSt(`إلغاء جلسة خاطئة ${d.name} من ${fromTime} إلى ${toTime} بواسطة ${me.name}`)};
+window.openMove=id=>{if(me.role==='worker'&&!me.shiftActive){alert('يجب استلام الشفت أولاً.');return}const d=st.devices.find(x=>x.id===id);const free=st.devices.filter(x=>!x.active&&x.id!==id);if(!d||!d.active)return;if(!free.length){alert('لا يوجد جهاز متاح.');return}activeModalId=id;document.getElementById('moveMeta').textContent=`نقل جلسة ${d.name} (${fmt(Date.now()-d.start)})`;document.getElementById('moveTarget').innerHTML=free.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');document.getElementById('moveModal').classList.remove('hide')};
+window.confirmMove=()=>{const src=st.devices.find(x=>x.id===activeModalId);const dst=st.devices.find(x=>x.id===document.getElementById('moveTarget').value);if(!src||!dst||dst.active)return;dst.active=true;dst.start=src.start;src.active=false;src.start=null;closeModals();saveSt(`نقل ${src.name} إلى ${dst.name}`)};
+window.closeModals=()=>{activeModalId=null;document.getElementById('endModal').classList.add('hide');document.getElementById('moveModal').classList.add('hide');document.getElementById('cancelModal').classList.add('hide');document.getElementById('shiftEndModal').classList.add('hide')};
+window.sendMsg=()=>{const to=document.getElementById('mTo').value,txt=document.getElementById('mTxt').value.trim();if(!txt)return;st.messages.unshift({from:me.name,to,txt,ts:Date.now()});document.getElementById('mTxt').value='';saveSt(`رسالة إلى ${to}`)};
+window.addWorker=()=>{const name=nwName.value.trim(),user=norm(nwUser.value),pass=norm(nwPass.value);if(!name||!user||!pass)return;if(st.users.some(x=>norm(x.user)===user)){alert('اسم الدخول مستخدم.');return}st.users.push({id:'w_'+Date.now(),name,user,pass,role:'worker',active:true,shiftActive:false,shiftStart:null,currentShiftId:null});nwName.value=nwUser.value=nwPass.value='';saveSt(`إضافة عامل ${name}`)};
+window.saveWorker=id=>{const u=st.users.find(x=>x.id===id);if(!u)return;const n=document.getElementById('wn_'+id).value.trim(),p=norm(document.getElementById('wp_'+id).value);if(n)u.name=n;if(p)u.pass=p;saveSt(`تحديث بيانات ${u.name}`)};
+window.toggleWorkerActive=id=>{const u=st.users.find(x=>x.id===id);if(!u)return;u.active=u.active===false?true:false;if(!u.active){u.shiftActive=false;u.shiftStart=null;u.currentShiftId=null}saveSt(`${u.active?'تفعيل':'إيقاف'} ${u.name}`)};
+window.delWorker=id=>{if(!confirm('حذف حساب العامل؟'))return;st.users=st.users.filter(x=>x.id!==id);saveSt(`حذف عامل ${id}`)};
+window.saveBrand=()=>{const n=supName.value.trim(),c=supCurr.value.trim()||'ج.م',a=supAcc.value||'#3b82f6';if(n)st.shopName=n;st.currency=c;st.accent=a;saveSt(`تحديث الهوية: ${st.shopName}`)};
+window.addDevice=inputId=>{if(me?.role!=='manager'&&me?.role!=='supreme')return;const inp=document.getElementById(inputId),n=inp?.value.trim();if(!n)return;st.devices.push({id:'d_'+Date.now(),name:n,active:false,start:null});inp.value='';saveSt(`إضافة جهاز ${n}`)};
+window.renameDevice=(id,v)=>{if(me?.role!=='manager'&&me?.role!=='supreme')return;const d=st.devices.find(x=>x.id===id);if(!d||!v.trim())return;const o=d.name;d.name=v.trim();saveSt(`تسمية جهاز من ${o} إلى ${d.name}`)};
+window.delDevice=id=>{if(me?.role!=='supreme')return;if(!confirm('حذف الجهاز؟'))return;st.devices=st.devices.filter(x=>x.id!==id);saveSt(`حذف جهاز ${id}`)};
+window.saveAdmin=()=>{const adm=st.users.find(x=>x.role==='manager');if(!adm)return;if(admName.value.trim())adm.name=admName.value.trim();if(norm(admUser.value))adm.user=norm(admUser.value);if(norm(admPass.value))adm.pass=norm(admPass.value);saveSt('تحديث حساب المدير')};
+window.exportJson=()=>{const b=new Blob([JSON.stringify(st,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='ps_backup.json';a.click()};
+window.exportCsv=()=>{const cur=st.currency||'ج.م';const rows=[['الجهاز','العامل','وقت الدخول','وقت الخروج','المدة (دقيقة)',`السعر (${cur})`,'طريقة الدفع','ملاحظة']];st.sessions.forEach(s=>{rows.push([s.device,s.workerName,s.startTs?fmtTime(s.startTs):'—',s.endTs?fmtTime(s.endTs):fmtTime(s.ts),s.mins,s.price,s.pay||'كاش',s.note||''])});const csv='\uFEFF'+rows.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n');const b=new Blob([csv],{type:'text/csv;charset=utf-8;'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='ps_sessions.csv';a.click()};
+window.importJson=()=>{const inp=document.createElement('input');inp.type='file';inp.accept='application/json';inp.onchange=()=>{const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{st={...defState(),...JSON.parse(r.result)};saveSt('استيراد نسخة احتياطية')}catch{alert('ملف غير صالح')}};r.readAsText(f)};inp.click()};
+window.resetAll=()=>{if(!confirm('تصفير كل البيانات؟'))return;if(!confirm('تأكيد نهائي: سيتم مسح الجلسات والرسائل والسجل.'))return;st=defState();saveSt('تصفير كامل')};
+const fmt=ms=>{const t=Math.max(0,Math.floor(ms/1000));return`${String(Math.floor(t/3600)).padStart(2,'0')}:${String(Math.floor((t%3600)/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`};
+const fmtTime=ts=>ts?new Date(ts).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):'—';
+function render(){document.documentElement.style.setProperty('--acc',st.accent||'#3b82f6');document.getElementById('shopT').textContent=st.shopName;if(!me)return;document.getElementById('uBadge').textContent=me.name;const activeW=st.users.find(x=>x.role==='worker'&&x.shiftActive);document.getElementById('shiftInfo').textContent=activeW?`شفت: ${activeW.name}`:'لا يوجد شفت نشط';const sb=document.getElementById('shiftBtn');sb.textContent=me.shiftActive?'إنهاء الشفت':'استلام الشفت';sb.className=me.shiftActive?'err sm':'ok sm';const warn=document.getElementById('shiftWarn'),canAct=me.role!=='worker'||me.shiftActive;if(me.role==='worker'&&!me.shiftActive){warn.classList.remove('hide');warn.textContent=activeW?`الشفت مستلم حالياً بواسطة (${activeW.name}).`:'استلم الشفت أولاً لبدء الجلسات.'}else warn.classList.add('hide');document.getElementById('devGrid').innerHTML=st.devices.map(d=>`<div class="dev ${d.active?'busy':'free'}"><div class="top"><strong>${esc(d.name)}</strong><span class="badge">${d.active?'شغال':'متاح'}</span></div><div class="tm">${d.active?fmt(Date.now()-d.start):'00:00:00'}</div>${d.active?`<div class="row"><button class="err" style="flex:1" ${canAct?'':'disabled'} onclick="openEnd('${d.id}')">إنهاء الجلسة</button><button class="ghost" ${canAct?'':'disabled'} onclick="openMove('${d.id}')">نقل</button><button class="ghost" ${canAct?'':'disabled'} onclick="openCancel('${d.id}')">إلغاء</button></div>`:`<button class="ok start-btn" ${canAct?'':'disabled'} onclick="startDev('${d.id}')">▶ بدء الجلسة</button>`}</div>`).join('');document.getElementById('mTo').innerHTML=`<option value="all">الكل</option>`+st.users.filter(u=>u.role==='worker').map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('');const mgr=me.role==='manager'||me.role==='supreme';const msgs=mgr?st.messages:st.messages.filter(m=>m.to==='all'||m.to===me.id);const lastRead=Number(getReadMap()[me.id]||0);const unreadCount=currentTab==='msg'?0:msgs.filter(m=>(m.ts||0)>lastRead).length;const ub=document.getElementById('unreadBadge');ub.textContent=unreadCount;ub.classList.toggle('hide',unreadCount===0);document.getElementById('mList').innerHTML=msgs.length?msgs.map(m=>`<div class="${m.alert?'alert-msg':m.dailyOpen?'info-msg':''}" style="padding:9px 0;border-bottom:1px solid var(--b)"><strong>${esc(m.from)}:</strong> ${esc(m.txt)} <span class="mut">(${fmtTime(m.ts)})</span></div>`).join(''):'<div class="mut">لا توجد رسائل</div>';if(mgr){const now=Date.now(),sum=ms=>st.sessions.filter(s=>now-s.ts<=ms).reduce((a,b)=>a+Number(b.price||0),0),cur=esc(st.currency||'ج.م');rD.textContent=`${sum(86400000)} ${cur}`;rW.textContent=`${sum(7*86400000)} ${cur}`;rM.textContent=`${sum(30*86400000)} ${cur}`;rY.textContent=`${sum(365*86400000)} ${cur}`;sBody.innerHTML=st.sessions.map(s=>`<tr><td>${esc(s.device)}</td><td>${esc(s.workerName)}</td><td>${s.startTs?fmtTime(s.startTs):'—'}</td><td>${s.endTs?fmtTime(s.endTs):fmtTime(s.ts)}</td><td>${s.mins} د</td><td>${s.price} ${cur}</td><td>${esc(s.pay||'كاش')}${s.note?` (${esc(s.note)})`:''}</td></tr>`).join('');stfList.innerHTML=st.users.filter(u=>u.role==='worker').map(u=>`<div class="staff-item"><div class="row"><input id="wn_${u.id}" value="${esc(u.name)}" style="flex:1"/><input id="wp_${u.id}" placeholder="باسورد جديد (اختياري)" style="flex:1"/><span class="mut">${esc(u.user)}</span></div><div class="row"><button class="p sm" onclick="saveWorker('${u.id}')">حفظ</button><button class="ghost sm" onclick="toggleWorkerActive('${u.id}')">${u.active===false?'تفعيل':'إيقاف'}</button><button class="err sm" onclick="delWorker('${u.id}')">حذف</button></div></div>`).join('');mgrDevList.innerHTML=st.devices.map(d=>`<div class="row"><input value="${esc(d.name)}" onchange="renameDevice('${d.id}',this.value)" style="flex:1"/><span class="mut">${d.active?'شغال':'متاح'}</span></div>`).join('');const rules=st.shiftRules||{start:'09:00',end:'23:00',tolMins:30};if(document.activeElement!==shStart)shStart.value=rules.start;if(document.activeElement!==shEnd)shEnd.value=rules.end;if(document.activeElement!==shTol)shTol.value=rules.tolMins;const fw=document.getElementById('shFilterWorker');const prevFw=fw.value;fw.innerHTML=`<option value="all">كل العمال</option>`+st.users.filter(u=>u.role==='worker').map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('');if([...fw.options].some(o=>o.value===prevFw))fw.value=prevFw;const todayKey=new Date().toISOString().slice(0,10);const filteredShifts=(st.shifts||[]).filter(s=>(fw.value==='all'||s.userId===fw.value)&&(!shTodayOnly.checked||s.dayKey===todayKey));shBody.innerHTML=filteredShifts.length?filteredShifts.map(s=>`<tr><td>${esc(s.userName)}</td><td>${fmtTime(s.start)}</td><td>${s.end?fmtTime(s.end):'جاري'}</td><td>${Math.max(1,Math.round(((s.end||Date.now())-s.start)/60000))} د</td><td>${esc(s.note||'—')}</td></tr>`).join(''):'<tr><td colspan="5" class="mut">لا توجد شفتات مسجلة</td></tr>'}if(me.role==='supreme'){supName.value=st.shopName;supCurr.value=st.currency||'ج.م';supAcc.value=st.accent||'#3b82f6';const adm=st.users.find(x=>x.role==='manager');if(adm){admName.value=adm.name;admUser.value=adm.user;admPass.value=adm.pass}devManageList.innerHTML=st.devices.map(d=>`<div class="row"><input value="${esc(d.name)}" onchange="renameDevice('${d.id}',this.value)" style="flex:1"/><button class="err sm" onclick="delDevice('${d.id}')">حذف</button></div>`).join('');aBox.textContent=st.audit.join('\n')||'لا توجد سجلات'}}
+connFb();setInterval(()=>{if(me&&currentTab==='dev'&&st.devices.some(d=>d.active))render()},1000);
+</script>
+</body>
+</html>
